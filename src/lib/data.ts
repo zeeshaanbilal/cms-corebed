@@ -12,7 +12,7 @@ export interface Product {
   price: number;
   compareAtPrice?: number;
   rating: number;
-  reviewCount: number;
+  reviewCount: number; 
   images: string[];
   materials: string[];
   sizes: Size[];
