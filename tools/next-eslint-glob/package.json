@@ -1,0 +1,10 @@
+{
+  "name": "@corebed/next-eslint-glob",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Directory matcher for the Next.js 16.4.0 ESLint plugin",
+  "main": "index.cjs",
+  "dependencies": {
+    "tinyglobby": "0.2.17"
+  }
+}

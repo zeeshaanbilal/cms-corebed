@@ -32,13 +32,14 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "^14.2.35",
+    "eslint-config-next": "16.4.0",
+    "fast-glob": "file:tools/next-eslint-glob",
     "tailwindcss": "^4",
     "typescript": "^5"
   },
   "overrides": {
-    "@next/eslint-plugin-next": {
-      "glob": "^10.5.0"
+    "@next/eslint-plugin-next@16.4.0": {
+      "fast-glob": "$fast-glob"
     }
   }
 }
