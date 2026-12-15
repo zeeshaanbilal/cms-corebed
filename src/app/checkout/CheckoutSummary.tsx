@@ -38,15 +38,7 @@ export function CheckoutSummary() {
           <span>Subtotal</span>
           <span>${cartTotal.toLocaleString()}</span>
         </div>
-        <div className="flex justify-between">
-          <span>Shipping</span>
-          <span>Free</span>
-        </div>
-      </div>
-
-      <div className="flex justify-between items-center">
-        <span className="font-heading text-xl">Total</span>
-        <span className="font-heading text-2xl">${cartTotal.toLocaleString()}</span>
+        <p>Final shipping, taxes and total are calculated at WooCommerce checkout.</p>
       </div>
     </div>
   );

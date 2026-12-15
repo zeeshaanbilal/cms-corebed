@@ -36,18 +36,22 @@ export async function fetchLatestPosts(count: number = 3): Promise<Post[]> {
   // We are wrapping this in a try-catch because if the URL is dummy or fails,
   // we don't want the build/page to crash completely.
   try {
-    const res = await fetch(process.env.NEXT_PUBLIC_WORDPRESS_GRAPHQL_ENDPOINT || "https://cms.corebed.com/graphql", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+    const res = await fetch(
+      process.env.NEXT_PUBLIC_WORDPRESS_GRAPHQL_ENDPOINT ||
+        "https://cms.corebed.com/graphql",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          query,
+          variables: { first: count },
+        }),
+        // Revalidate every hour (3600 seconds) - adjust as needed
+        next: { revalidate: 3600 },
       },
-      body: JSON.stringify({
-        query,
-        variables: { first: count },
-      }),
-      // Revalidate every hour (3600 seconds) - adjust as needed
-      next: { revalidate: 3600 },
-    });
+    );
 
     if (!res.ok) {
       console.error("Failed to fetch posts from WordPress:", res.statusText);
@@ -62,145 +66,144 @@ export async function fetchLatestPosts(count: number = 3): Promise<Post[]> {
   }
 }
 
-// WooCommerce Integration
-import { Product, Category } from "./data";
+// Catalog reads are public. Order credentials belong only in server-side checkout.
+import type { Product, Category } from "./data";
+
+interface StoreProduct {
+  type: string;
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  short_description: string;
+  prices: {
+    price: string;
+    regular_price: string;
+    currency_minor_unit: number;
+    currency_code: string;
+  };
+  categories: { name: string }[];
+  images: { src: string }[];
+  attributes: { name: string; terms: { name: string }[] }[];
+  average_rating: string;
+  review_count: number;
+  is_in_stock: boolean;
+  is_purchasable: boolean;
+}
+
+function categoryFor(item: StoreProduct): Category {
+  const categories: Category[] = [
+    "Mattresses",
+    "Pillows",
+    "Bedding",
+    "Bundles",
+  ];
+  const match = categories.find((category) =>
+    item.categories.some(
+      (c) => c.name.toLowerCase() === category.toLowerCase(),
+    ),
+  );
+  if (match) return match;
+  if (/pillow/i.test(item.name)) return "Pillows";
+  if (/sheet|bedding/i.test(item.name)) return "Bedding";
+  if (/bundle/i.test(item.name)) return "Bundles";
+  return /mattress/i.test(item.name) ? "Mattresses" : "Accessories";
+}
+
+function toProduct(item: StoreProduct): Product | null {
+  const { prices } = item;
+  // The storefront renders USD. Never label another currency as dollars.
+  if (
+    prices.currency_code !== "USD" ||
+    !Number.isInteger(prices.currency_minor_unit)
+  ) {
+    return null;
+  }
+  const divisor = 10 ** prices.currency_minor_unit;
+  const price = Number(prices.price) / divisor;
+  const regular = Number(prices.regular_price) / divisor;
+  if (!prices.price || !Number.isFinite(price)) return null;
+
+  const attribute = (...names: string[]) =>
+    item.attributes
+      .find((a) => names.includes(a.name.toLowerCase()))
+      ?.terms.map((t) => t.name) ?? [];
+  const sizes = attribute("size");
+  const firmness = attribute("firmness");
+  const images = item.images
+    .map((image) => image.src)
+    .filter(
+      (src) =>
+        /^https:\/\/(cms\.corebed\.com|s\.alicdn\.com|images\.unsplash\.com)\//i.test(
+          src,
+        ) && !src.includes("woocommerce-placeholder"),
+    );
+  // Publish complete listings only. Never substitute a lifestyle photo for a product.
+  const description = (item.short_description || item.description || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&nbsp;/g, " ")
+    .trim();
+  if (!images.length || !description) return null;
+  return {
+    id: String(item.id),
+    slug: item.slug,
+    name: item.name,
+    category: categoryFor(item),
+    price,
+    compareAtPrice: regular > price ? regular : undefined,
+    description,
+    nativeOptions: item.type !== "simple",
+    rating: Number(item.average_rating) || 0,
+    reviewCount: item.review_count || 0,
+    images,
+    materials: attribute("material", "materials"),
+    features: attribute("feature", "features", "key features"),
+    sizes: (sizes.length ? sizes : ["Standard"]) as Product["sizes"],
+    firmness: firmness.length ? (firmness as Product["firmness"]) : undefined,
+  };
+}
 
 export async function getProducts(): Promise<Product[]> {
-  const wpUrl = process.env.NEXT_PUBLIC_WORDPRESS_URL;
-  const consumerKey = process.env.WC_CONSUMER_KEY;
-  const consumerSecret = process.env.WC_CONSUMER_SECRET;
-
-  if (!wpUrl || !consumerKey || !consumerSecret) {
-    console.warn("WooCommerce credentials are missing. Returning empty products array.");
-    return [];
-  }
-
-  try {
-    const authHeader = `Basic ${Buffer.from(`${consumerKey}:${consumerSecret}`).toString("base64")}`;
-    
-    const res = await fetch(`${wpUrl}/wp-json/wc/v3/products?per_page=20`, {
-      headers: {
-        Authorization: authHeader,
-        "Content-Type": "application/json",
-      },
-      cache: "no-store", // Completely disable caching so new products appear instantly
+  const base =
+    process.env.NEXT_PUBLIC_WORDPRESS_URL?.trim() || "https://cms.corebed.com";
+  const url = new URL("/wp-json/wc/store/v1/products", base);
+  const products: Product[] = [];
+  const seen = new Set<number>();
+  for (let page = 1; ; page++) {
+    url.search = "?per_page=100&page=" + page + "&catalog_visibility=catalog";
+    const response = await fetch(url.toString(), {
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(7000),
     });
-
-    if (!res.ok) {
-      console.error("Failed to fetch from WooCommerce API:", res.status, res.statusText);
-      return [];
+    if (!response.ok)
+      throw new Error("WooCommerce catalog HTTP " + response.status);
+    const items: StoreProduct[] = await response.json();
+    if (!Array.isArray(items))
+      throw new Error("Unexpected WooCommerce catalog response");
+    const before = seen.size;
+    for (const item of items) {
+      if (seen.has(item.id)) continue;
+      seen.add(item.id);
+      if (item.is_in_stock && item.is_purchasable) {
+        const product = toProduct(item);
+        if (product) products.push(product);
+      }
     }
-
-    const wcProducts = await res.json();
-
-    // Map WooCommerce response to our internal Product interface
-    return wcProducts.map((wc: any): Product => {
-      // Extract main category or fallback
-      let catName = wc.categories && wc.categories.length > 0 
-        ? wc.categories[0].name 
-        : "Mattresses";
-        
-      // If category is "Uncategorized", try to guess from the name
-      if (catName === "Uncategorized") {
-        const lowerName = wc.name.toLowerCase();
-        if (lowerName.includes("pillow")) {
-          catName = "Pillows";
-        } else if (lowerName.includes("bed") || lowerName.includes("sheet")) {
-          catName = "Bedding";
-        } else {
-          catName = "Mattresses"; // Default fallback for their store
-        }
-      }
-        
-      // Extract images
-      let images: string[] = [];
-      
-      // 1. Get Hostinger image if it exists
-      if (wc.meta_data) {
-        const hostingerImage = wc.meta_data.find((m: any) => m.key === 'hostinger_preview_image_url');
-        if (hostingerImage && hostingerImage.value) {
-          images.push(hostingerImage.value);
-        }
-      }
-      
-      // 2. Add WooCommerce standard/gallery images, ignoring the default placeholder
-      if (wc.images && wc.images.length > 0) {
-        const wcImgs = wc.images
-          .map((img: any) => img.src)
-          .filter((src: string) => !src.includes("woocommerce-placeholder"));
-          
-        // Add them to the array if they aren't already there (to avoid duplicates)
-        wcImgs.forEach((src: string) => {
-          if (!images.includes(src)) {
-            images.push(src);
-          }
-        });
-      }
-      
-      // Fallback image if still empty
-      if (images.length === 0) {
-        images = ["https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&q=80&w=800"];
-      }
-
-      // Extract raw description or use short description
-      const desc = wc.short_description 
-        ? wc.short_description.replace(/(<([^>]+)>)/gi, "") // strip HTML tags
-        : (wc.description ? wc.description.replace(/(<([^>]+)>)/gi, "") : "Premium quality product from Corebed.");
-
-      // Extract attributes dynamically from WooCommerce
-      let sizes = ["Standard"];
-      let firmness: string[] = [];
-      let materials = ["Premium Materials"];
-      let features = ["High Quality", "Durable"];
-
-      if (wc.attributes && wc.attributes.length > 0) {
-        // Extract Size
-        const sizeAttr = wc.attributes.find((a: any) => a.name.toLowerCase() === 'size');
-        if (sizeAttr && sizeAttr.options && sizeAttr.options.length > 0) {
-          sizes = sizeAttr.options;
-        }
-
-        // Extract Firmness
-        const firmAttr = wc.attributes.find((a: any) => a.name.toLowerCase() === 'firmness');
-        if (firmAttr && firmAttr.options && firmAttr.options.length > 0) {
-          firmness = firmAttr.options;
-        }
-
-        // Extract Materials
-        const matAttr = wc.attributes.find((a: any) => a.name.toLowerCase() === 'materials' || a.name.toLowerCase() === 'material');
-        if (matAttr && matAttr.options && matAttr.options.length > 0) {
-          materials = matAttr.options;
-        }
-
-        // Extract Features
-        const featAttr = wc.attributes.find((a: any) => a.name.toLowerCase() === 'features' || a.name.toLowerCase() === 'feature' || a.name.toLowerCase() === 'key features');
-        if (featAttr && featAttr.options && featAttr.options.length > 0) {
-          features = featAttr.options;
-        }
-      }
-
-      return {
-        id: wc.id.toString(),
-        slug: wc.slug,
-        name: wc.name,
-        description: desc,
-        htmlDescription: wc.description || "", // Keep the raw HTML so images show up
-        category: catName as Category,
-        price: parseFloat(wc.price || "0"),
-        compareAtPrice: wc.regular_price && wc.sale_price ? parseFloat(wc.regular_price) : undefined,
-        rating: parseFloat(wc.average_rating || "5.0"),
-        reviewCount: wc.rating_count || 0,
-        images,
-        materials,
-        sizes: sizes as any, // Cast as any because Size type might be too restrictive in data.ts
-        firmness: firmness.length > 0 ? (firmness as any) : undefined,
-        features,
-      };
-    });
-
-  } catch (error) {
-    console.error("Error fetching WooCommerce products:", error);
-    return [];
+    const pages = Number(response.headers.get("X-WP-TotalPages"));
+    if (pages ? page >= pages : items.length < 100) return products;
+    if (seen.size === before) throw new Error("WooCommerce pagination stalled");
   }
 }
 
+export async function catalog() {
+  try {
+    return await getProducts();
+  } catch (error) {
+    console.error(
+      "Catalog unavailable",
+      error instanceof Error ? error.message : "Unknown error",
+    );
+    return null;
+  }
+}
