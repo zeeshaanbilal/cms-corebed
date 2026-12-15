@@ -1,13 +1,17 @@
-import Link from "next/link";
+import Recovery from "./Recovery";
+import { recoveryReady } from "@/lib/customer-auth";
 import styles from "../account/account.module.css";
-export const metadata = { title: "Password help", robots: { index: false } };
-export default function Help() {
+import Link from "next/link";
+export const metadata = { title: "Forgot password", robots: { index: false } };
+export const dynamic = "force-dynamic";
+export default async function ForgotPassword() {
+  if (await recoveryReady()) return <Recovery />;
   return (
     <section className={styles.auth}>
-      <h1>Password help</h1>
+      <h1>Forgot your password?</h1>
       <p>
-        For help recovering your account, contact CoreBed from your registered
-        email address. Never send your password or a verification code.
+        Automatic password resets are temporarily unavailable. For help, email
+        us from your account address. Never send your password or a reset link.
       </p>
       <a
         className="cta"

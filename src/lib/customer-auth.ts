@@ -104,7 +104,7 @@ const credentials = z.object({
 });
 export async function customerAction(
   req: Request,
-  action: "register" | "login" | "logout",
+  action: "register" | "login" | "logout" | "forgot" | "reset",
 ) {
   const host = req.headers.get("host");
   const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host || "");
@@ -140,7 +140,9 @@ export async function customerAction(
     );
   if (Number(req.headers.get("content-length")) > 4096)
     return reply(413, "Please check your details.");
-  const input = credentials.safeParse(await req.json().catch(() => null));
+  const body = await req.json().catch(() => null);
+  if (action === "forgot" || action === "reset") return recover(action, body);
+  const input = credentials.safeParse(body);
   if (!input.success) return reply(400, "Enter a valid email and password.");
   const { email, password } = input.data;
   const registering = action === "register";
@@ -187,5 +189,63 @@ export async function customerAction(
     return response;
   } catch {
     return reply(503, unavailable);
+  }
+}
+
+const recoveryEmail = credentials.pick({ email: true });
+const recoveryPassword = z.object({
+  token: z.string().regex(/^[A-Za-z0-9]{20}$/),
+  password: z
+    .string()
+    .min(12)
+    .max(256)
+    .refine((value) => value.trim() === value && !value.includes("\0")),
+});
+
+async function recover(action: "forgot" | "reset", body: unknown) {
+  const input = (
+    action === "forgot" ? recoveryEmail : recoveryPassword
+  ).safeParse(body);
+  if (!input.success)
+    return reply(
+      400,
+      action === "forgot"
+        ? "Enter a valid email address."
+        : "Use at least 12 characters without leading or trailing spaces.",
+    );
+  const unavailable =
+    "Password recovery is temporarily unavailable. Please try again later.";
+  try {
+    const result = await fetch(shop + "/wp-json/corebed/v1/" + action, {
+      method: "POST",
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(12000),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input.data),
+    });
+    const data = await result.json();
+    if (action === "reset" && data?.code === "corebed_invalid_link")
+      return reply(410, "This link has expired or has already been used.");
+    if (!result.ok || data?.success !== true) return reply(503, unavailable);
+    const response = reply(200);
+    if (action === "reset")
+      response.cookies.set(cookieName, "", { ...options, maxAge: 0 });
+    return response;
+  } catch {
+    return reply(503, unavailable);
+  }
+}
+
+export async function recoveryReady() {
+  try {
+    const response = await fetch(shop + "/wp-json/corebed/v1/ready", {
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+    });
+    return response.ok && (await response.json())?.ready === true;
+  } catch {
+    return false;
   }
 }
