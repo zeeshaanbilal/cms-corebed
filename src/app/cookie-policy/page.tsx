@@ -23,7 +23,7 @@ export default function Page() {
         ],
         [
           "Your controls",
-          "Use browser settings to review or clear data for www.corebed.com and cms.corebed.com. Clearing it can sign you out or remove saved products.",
+          "Use browser settings to review or clear data for CoreBed and its subdomains. Clearing it can sign you out or remove saved products.",
         ],
       ]}
     />

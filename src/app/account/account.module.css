@@ -1,0 +1,29 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 20px;
+  margin: 36px 0;
+}
+.cards a {
+  padding: clamp(24px, 3vw, 42px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--sand);
+}
+.cards a:hover,
+.cards a:focus-visible {
+  background: var(--sage);
+  text-decoration: none;
+}
+.cards span {
+  display: flex;
+  justify-content: space-between;
+  color: #526953;
+}
+.cards h2 {
+  font-size: 32px;
+  margin: 32px 0 10px;
+}
+.cards p {
+  margin: 0;
+}

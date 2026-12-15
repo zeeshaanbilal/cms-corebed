@@ -5,12 +5,11 @@ export default function Orders() {
     <section className="wrap blockspace">
       <h1>Check your order</h1>
       <p>
-        Look for your confirmation email or sign in to see your orders. If
-        you’re unsure whether an order went through, contact us before trying
-        again.
+        Check your inbox and spam folder for your order confirmation. If you’re
+        unsure whether an order went through, contact us before trying again.
       </p>
-      <Link className="cta" href="/account">
-        View account
+      <Link className="cta" href="/shipping">
+        Delivery information
       </Link>{" "}
       <Link className="line" href="/contact">
         Contact us

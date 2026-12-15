@@ -7,9 +7,11 @@ import { Trash2 } from "lucide-react";
 export function Bag({
   products,
   checkout = false,
+  site,
 }: {
   products: Product[] | null;
   checkout?: boolean;
+  site?: string | null;
 }) {
   const { items, updateQuantity, removeItem } = useCartStore();
   const rows = items.map((i) => ({
@@ -36,7 +38,8 @@ export function Bag({
     0,
   );
   const url =
-    "https://cms.corebed.com/checkout-link/?products=" +
+    site +
+    "/checkout-link/?products=" +
     rows.map((i) => i.productId + ":" + i.quantity).join(",");
   return (
     <section className="wrap blockspace">
@@ -119,9 +122,16 @@ export function Bag({
             ) : !valid ? (
               <p>Remove unavailable items or reselect options in the shop.</p>
             ) : checkout ? (
-              <a className="cta" href={url}>
-                Continue to payment →
-              </a>
+              site ? (
+                <a className="cta" href={url}>
+                  Continue to payment →
+                </a>
+              ) : (
+                <p role="status">
+                  Online payment is not available yet.{" "}
+                  <Link href="/contact">Contact us</Link> with any questions.
+                </p>
+              )
             ) : (
               <Link className="cta" href="/checkout">
                 Review order →

@@ -1,3 +1,4 @@
+import { customerSite } from "@/lib/customer-site";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { cache } from "react";
@@ -83,7 +84,7 @@ export default async function ProductPage({ params }: Props) {
           {p.features.map((f) => (
             <p key={f}>{f}</p>
           ))}
-          <ProductForm product={p} />
+          <ProductForm site={customerSite()} product={p} />
           <p>
             <Link className="line" href="/shipping">
               Delivery

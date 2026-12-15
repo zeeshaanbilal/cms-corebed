@@ -1,4 +1,6 @@
+import { customerSite } from "@/lib/customer-site";
 import { redirect } from "next/navigation";
 export default function Page() {
-  redirect("https://cms.corebed.com/my-account/");
+  const site = customerSite();
+  redirect(site ? site + "/my-account/" : "/account");
 }

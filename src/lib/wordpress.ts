@@ -1,3 +1,5 @@
+import "server-only";
+import { storefrontImage } from "./media";
 export interface Post {
   id: string;
   title: string;
@@ -59,7 +61,12 @@ export async function fetchLatestPosts(count: number = 3): Promise<Post[]> {
     }
 
     const { data } = await res.json();
-    return data?.posts?.nodes || [];
+    const posts: Post[] = data?.posts?.nodes || [];
+    return posts.map((post) => {
+      const image = post.featuredImage?.node;
+      if (image) image.sourceUrl = storefrontImage(image.sourceUrl);
+      return post;
+    });
   } catch (error) {
     console.error("Error fetching posts:", error);
     return [];
@@ -131,13 +138,8 @@ function toProduct(item: StoreProduct): Product | null {
   const sizes = attribute("size");
   const firmness = attribute("firmness");
   const images = item.images
-    .map((image) => image.src)
-    .filter(
-      (src) =>
-        /^https:\/\/(cms\.corebed\.com|s\.alicdn\.com|images\.unsplash\.com)\//i.test(
-          src,
-        ) && !src.includes("woocommerce-placeholder"),
-    );
+    .map((image) => storefrontImage(image.src))
+    .filter((src) => src && !src.includes("woocommerce-placeholder"));
   // Publish complete listings only. Never substitute a lifestyle photo for a product.
   const description = (item.short_description || item.description || "")
     .replace(/<[^>]*>/g, " ")

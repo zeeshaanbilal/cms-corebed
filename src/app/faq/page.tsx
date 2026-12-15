@@ -1,3 +1,4 @@
+import { customerSite } from "@/lib/customer-site";
 import { Guide } from "@/components/Guide";
 export const metadata = {
   title: "Frequently asked questions",
@@ -20,11 +21,13 @@ export default function Page() {
         ],
         [
           "Where do I pay?",
-          "Review your bag, then continue to cms.corebed.com for delivery and payment. Review the final total before submitting your order.",
+          customerSite()
+            ? "Review your bag, then continue to checkout for delivery and payment. Review the final total before submitting your order."
+            : "Online payments are not open yet. Please contact us if you have a question about an item.",
         ],
         [
           "How do I check an order?",
-          "Check the confirmation sent to your checkout email address. If you used an account, open My account to review your orders. For guest orders, email us with the order number.",
+          "Check the confirmation sent to your checkout email address. For delivery updates, email us with your order number from the address you used at checkout.",
         ],
         [
           "Can I return bedding?",

@@ -1,7 +1,6 @@
-import { Bag } from "../cart/Bag";
-import { catalog } from "@/lib/wordpress";
+import { CheckoutForm } from "./CheckoutForm";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Checkout", robots: { index: false } };
-export default async function Page() {
-  return <Bag products={await catalog()} checkout />;
+export default function Page() {
+  return <CheckoutForm />;
 }

@@ -4,16 +4,12 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
+        protocol: "https",
+        hostname: "images.unsplash.com",
       },
       {
-        protocol: 'https',
-        hostname: 'cms.corebed.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 's.alicdn.com',
+        protocol: "https",
+        hostname: "s.alicdn.com",
       },
     ],
   },

@@ -15,7 +15,7 @@ export default function Page() {
       topics={[
         [
           "Shopping and checkout",
-          "Your browser stores your bag and saved items. When you continue to checkout, product IDs and quantities are sent to cms.corebed.com. Checkout collects the contact and address details you enter to process orders and delivery.",
+          "Your browser stores your bag and saved items. When you continue to checkout, product IDs and quantities are sent to our WooCommerce checkout. Checkout collects the contact and address details you enter to process orders and delivery.",
         ],
         [
           "Service providers",
