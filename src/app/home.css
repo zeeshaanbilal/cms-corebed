@@ -1,0 +1,249 @@
+.cb-home .hero {
+  background: linear-gradient(115deg, #fbf7ef, #eee5d5 53%);
+}
+.cb-home .intro {
+  padding-block: clamp(64px, 7.7vw, 142px);
+}
+.cb-home .intro p {
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.cb-home .eyebrow {
+  letter-spacing: 0.21em;
+}
+.cb-home .cta {
+  border-radius: 40px;
+  padding-inline: 28px;
+  gap: 30px;
+  box-shadow: 0 6px 18px #18344412;
+}
+.cb-home .intro .caption {
+  margin-top: 18px;
+  font-size: 13px;
+  letter-spacing: 0.015em;
+}
+.cb-home .room img {
+  opacity: 0;
+}
+.cb-home .room img.current {
+  opacity: 1;
+}
+.cb-home .roomNav {
+  background: #fffcf4ed;
+  color: #18374a;
+  bottom: 28px;
+  right: 32px;
+  box-shadow: 0 5px 26px #142d4221;
+  letter-spacing: 0.06em;
+}
+.cb-home .roomNav button {
+  border-radius: 50%;
+}
+.cb-home .roomNav button:hover {
+  background: #1536480d;
+}
+.roomSteps {
+  position: absolute;
+  left: 32px;
+  bottom: 49px;
+  display: flex;
+  gap: 6px;
+}
+.roomSteps span {
+  height: 3px;
+  width: 20px;
+  background: #ffffff82;
+  box-shadow: 0 0 6px #15364833;
+  border-radius: 4px;
+}
+.roomSteps .current {
+  width: 44px;
+  background: white;
+}
+.cb-home .strip {
+  background: #e6ebe3;
+}
+.cb-home .benefits {
+  padding-block: 29px;
+}
+.cb-home .benefits svg {
+  color: #465f4b;
+}
+.cb-home h2 em {
+  color: #536a54;
+}
+.cb-home .guides {
+  margin-top: 44px;
+  gap: clamp(18px, 2.3vw, 44px);
+}
+.cb-home .guides a {
+  position: relative;
+  border-bottom: 1px solid #d1d5ca;
+  padding-bottom: 22px;
+}
+.cb-home .guides a:hover {
+  text-decoration: none;
+  border-color: #526953;
+}
+.cb-home .guides a > div {
+  aspect-ratio: 1.06;
+  border-radius: 5px;
+}
+.cb-home .guides h3 {
+  font-size: clamp(22px, 2.05vw, 36px);
+  margin-top: 22px;
+  gap: 10px;
+}
+.cb-home .guides h3 svg {
+  flex-shrink: 0;
+  stroke-width: 1.4;
+  color: #526953;
+}
+.chapter {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: #fbf8f0ef;
+  font:
+    italic 18px Georgia,
+    serif;
+}
+.cb-home .help {
+  background: radial-gradient(ellipse at bottom, #fffaf0, #f2ecdf);
+  padding-block: clamp(56px, 6.5vw, 110px);
+}
+.dawn {
+  color: #956d39;
+  width: 78px;
+  margin: 0 auto 26px;
+}
+.cb-home .help p {
+  max-width: 46ch;
+  text-wrap: balance;
+  line-height: 1.75;
+  margin-bottom: 30px;
+}
+@media (max-width: 760px) {
+  .cb-home .intro {
+    padding-block: 42px 35px;
+  }
+  .cb-home .roomNav {
+    bottom: 16px;
+    right: 16px;
+  }
+  .roomSteps {
+    left: 20px;
+    bottom: 37px;
+  }
+  .roomSteps span {
+    width: 12px;
+  }
+  .roomSteps .current {
+    width: 26px;
+  }
+  .cb-home .guides {
+    margin-top: 26px;
+    gap: 32px;
+  }
+  .cb-home .guides a > div {
+    aspect-ratio: 1.43;
+  }
+  .cb-home .guides h3 {
+    margin-top: 16px;
+    font-size: 26px;
+  }
+  .cb-home .benefits {
+    padding-block: 19px;
+  }
+  .cb-home .cta {
+    gap: 16px;
+    padding-inline: 21px;
+  }
+  .chapter {
+    left: 12px;
+    top: 12px;
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes cb-enter {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .cb-home .intro > * {
+    animation: cb-enter 0.7s cubic-bezier(0.22, 0.72, 0.24, 1) backwards;
+  }
+  .cb-home .intro h1 {
+    animation-delay: 65ms;
+  }
+  .cb-home .intro p {
+    animation-delay: 125ms;
+  }
+  .cb-home .intro .cta,
+  .cb-home .caption {
+    animation-delay: 175ms;
+  }
+  .cb-home :is([data-reveal], .tiles > article) {
+    transition:
+      opacity 0.65s ease-out,
+      transform 0.78s cubic-bezier(0.2, 0.7, 0.25, 1);
+  }
+  .cb-home .awaiting:not(:focus-within) {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: none;
+  }
+  .cb-home :is([data-reveal], .tiles > article):focus-within {
+    transition: none;
+  }
+  .cb-home .room img {
+    transition:
+      opacity 0.65s ease,
+      transform 1.1s ease;
+    transform: scale(1.035);
+  }
+  .cb-home .room img.current {
+    transform: none;
+  }
+  .cb-home .roomSteps span {
+    transition:
+      width 0.5s ease,
+      background 0.5s ease;
+  }
+  .cb-home .guides img {
+    transition: transform 0.85s cubic-bezier(0.2, 0.68, 0.25, 1);
+  }
+  .cb-home :is(.cta, .guides) svg {
+    transition: transform 0.35s ease;
+  }
+  .cb-home .cta:hover svg {
+    transform: translateX(4px);
+  }
+  .cb-home .guides a:hover svg {
+    transform: translate(3px, -3px);
+  }
+  @media (min-width: 761px) {
+    .cb-home :is(.tiles, .guides) > :nth-child(2):not(:focus-within) {
+      transition-delay: 85ms;
+    }
+    .cb-home :is(.tiles, .guides) > :nth-child(3):not(:focus-within) {
+      transition-delay: 170ms;
+    }
+    .cb-home .tiles > :nth-child(4):not(:focus-within) {
+      transition-delay: 255ms;
+    }
+  }
+}

@@ -14,13 +14,23 @@ export function Rooms() {
   const [index, set] = useState(0);
   return (
     <div className="room" aria-label="Bedroom inspiration">
-      <Image
-        src={"/rooms/" + rooms[index][0] + ".webp"}
-        fill
-        sizes="(max-width: 760px) 100vw, 56vw"
-        preload={index === 0}
-        alt={rooms[index][1]}
-      />
+      {rooms.map(([image, alt], i) => (
+        <Image
+          key={image}
+          src={"/rooms/" + image + ".webp"}
+          fill
+          sizes="(max-width: 760px) 100vw, 56vw"
+          preload={i === 0}
+          alt={alt}
+          aria-hidden={i !== index}
+          className={i === index ? "current" : ""}
+        />
+      ))}
+      <div className="roomSteps" aria-hidden="true">
+        {rooms.map(([image], i) => (
+          <span key={image} className={i === index ? "current" : ""} />
+        ))}
+      </div>
       <div className="roomNav">
         <button
           aria-label="Previous room"
