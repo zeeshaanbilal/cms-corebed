@@ -1,30 +1,36 @@
 "use client";
 
-import { ReactLenis } from "lenis/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
+import Lenis from "lenis";
 import { useEffect } from "react";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
+export function SmoothScroll() {
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let scroll: Lenis | undefined;
 
-export function SmoothScroll({ children }: { children: React.ReactNode }) {
-  useIsomorphicLayoutEffect(() => {
-    // Reduced motion fallback
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: reduce)", () => {
-      // Disable GSAP animations for reduced motion
-      gsap.globalTimeline.timeScale(1000);
-    });
-    
-    return () => mm.revert();
+    function configure() {
+      scroll?.destroy();
+      scroll = undefined;
+      if (reduced.matches) return;
+
+      scroll = new Lenis({
+        autoRaf: true,
+        smoothWheel: true,
+        syncTouch: false,
+        lerp: 0.14,
+        anchors: true,
+        allowNestedScroll: true,
+        stopInertiaOnNavigate: true,
+      });
+    }
+
+    configure();
+    reduced.addEventListener("change", configure);
+    return () => {
+      reduced.removeEventListener("change", configure);
+      scroll?.destroy();
+    };
   }, []);
 
-  return (
-    <ReactLenis root options={{ lerp: 0.1, duration: 1.5, smoothWheel: true }}>
-      {children}
-    </ReactLenis>
-  );
+  return null;
 }

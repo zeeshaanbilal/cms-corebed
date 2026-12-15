@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import "lenis/dist/lenis.css";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
 import "./storefront.css";
 import { Header } from "@/components/Header";
@@ -22,6 +24,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <SmoothScroll />
         <a href="#main" className="skip">
           Skip to content
         </a>
