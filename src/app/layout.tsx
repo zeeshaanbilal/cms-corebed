@@ -1,44 +1,33 @@
 import type { Metadata } from "next";
-import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
-import { SmoothScroll } from "@/components/SmoothScroll";
+import "./storefront.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
-const inter = Inter({
-  variable: "--font-body",
-  subsets: ["latin"],
-});
-
-const outfit = Outfit({
-  variable: "--font-display",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "CoreBed | Premium Sleep Accessories",
-  description: "A fusion of calm, premium, tactile, trustworthy sleep & bed accessories.",
+  metadataBase: new URL("https://www.corebed.com"),
+  title: {
+    default: "CoreBed | Bedding, Pillows & Sleep Guides",
+    template: "%s | CoreBed",
+  },
+  description:
+    "Explore bedding and pillows, compare fabrics and find practical guidance for a more comfortable bed.",
+  icons: { icon: "/moon.svg" },
 };
-
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${outfit.variable} antialiased`}
-      suppressHydrationWarning
-    >
-      <body className="min-h-screen flex flex-col" suppressHydrationWarning>
-        <SmoothScroll>
-          <Header />
-          <main className="flex-1 flex flex-col">
-            {children}
-          </main>
-          <Footer />
-        </SmoothScroll>
+    <html lang="en">
+      <body>
+        <a href="#main" className="skip">
+          Skip to content
+        </a>
+        <Header />
+        <main id="main">{children}</main>
+        <Footer />
       </body>
     </html>
   );

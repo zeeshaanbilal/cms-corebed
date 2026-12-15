@@ -1,11 +1,4 @@
-import Link from "next/link";
-export default function ForgotPasswordPage() {
-  return (
-    <div className="min-h-[80vh] bg-core-bg pt-32 pb-24 px-6 flex items-center justify-center">
-      <div className="w-full max-w-md text-center">
-        <h1 className="font-heading text-4xl text-core-ink mb-6">Reset Password</h1>
-        <Link href="/login" className="underline underline-offset-4 text-core-ink">Back to Login</Link>
-      </div>
-    </div>
-  );
+import { redirect } from "next/navigation";
+export default function Page() {
+  redirect("https://cms.corebed.com/my-account/lost-password/");
 }
