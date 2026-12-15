@@ -1,4 +1,5 @@
-import { customerSite } from "@/lib/customer-site";
+import { signedIn } from "@/lib/customer-auth";
+import { AuthForm, SignOut } from "./AuthForm";
 import Link from "next/link";
 import { ArrowUpRight, Heart, ShoppingBag, PackageOpen } from "lucide-react";
 import styles from "./account.module.css";
@@ -25,12 +26,22 @@ const destinations = [
   },
 ];
 
-export default function Account() {
-  const site = customerSite();
+export default async function Account() {
+  const active = await signedIn();
+  if (active === false) return <AuthForm />;
+  if (active === null)
+    return (
+      <section className="wrap blockspace">
+        <h1>Account unavailable</h1>
+        <p>We couldn’t verify your session. Please refresh or sign out.</p>
+        <SignOut />
+      </section>
+    );
   return (
     <section className="wrap blockspace">
       <div className="eyebrow">CoreBed</div>
       <h1>My account</h1>
+      <SignOut />
       <div className={styles.cards}>
         {destinations.map(({ href, title, Icon, detail }) => (
           <Link key={href} href={href}>
@@ -43,18 +54,6 @@ export default function Account() {
           </Link>
         ))}
       </div>
-      {site ? (
-        <p>
-          <a className="cta" href={site + "/my-account/"}>
-            Sign in to view orders →
-          </a>
-        </p>
-      ) : (
-        <p>
-          Sign-in is currently unavailable. You can still use your bag and saved
-          items on this device.
-        </p>
-      )}
       <Link className="line" href="/contact">
         Contact customer care →
       </Link>

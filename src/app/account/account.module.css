@@ -27,3 +27,63 @@
 .cards p {
   margin: 0;
 }
+.auth {
+  width: min(92%, 510px);
+  margin: clamp(32px, 6vw, 88px) auto;
+  padding: clamp(23px, 4vw, 48px);
+  background: var(--sand);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.auth h1 {
+  font-size: clamp(36px, 4vw, 50px);
+  margin: 20px 0 12px;
+}
+.auth form {
+  display: grid;
+  gap: 10px;
+  font-size: 15px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.auth label {
+  margin-top: 8px;
+  font-weight: 600;
+}
+.auth input {
+  background: var(--paper);
+  padding: 13px 15px;
+  border: 1px solid #899693;
+  border-radius: 5px;
+  width: 100%;
+  font-size: 16px;
+}
+.auth small {
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 400;
+  font-size: 14px;
+}
+.auth form p {
+  margin: 6px 0;
+}
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 52px;
+}
+.password button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 48px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.auth button[type="submit"] {
+  margin-top: 16px;
+}
+.issue {
+  color: #8a2615;
+}
