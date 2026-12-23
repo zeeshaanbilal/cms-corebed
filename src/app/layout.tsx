@@ -1,3 +1,4 @@
+import { Outfit } from "next/font/google";
 import type { Metadata } from "next";
 import "lenis/dist/lenis.css";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -5,6 +6,12 @@ import "./globals.css";
 import "./storefront.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+
+const wordmark = Outfit({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-wordmark",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.corebed.com"),
@@ -23,7 +30,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>
+      <body className={wordmark.variable}>
         <SmoothScroll />
         <a href="#main" className="skip">
           Skip to content

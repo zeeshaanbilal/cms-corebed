@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { MoonStar } from "lucide-react";
 export function Footer() {
   return (
     <footer>
@@ -7,8 +6,7 @@ export function Footer() {
         <div className="footgrid">
           <div>
             <Link className="brand" href="/">
-              <MoonStar />
-              CoreBed
+              COREBED.
             </Link>
             <p>Everyday essentials for a well-made bed.</p>
             <a href="mailto:contact@corebed.com">contact@corebed.com</a>

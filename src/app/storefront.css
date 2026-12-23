@@ -23,8 +23,7 @@ main {
 }
 h1,
 h2,
-h3,
-.brand {
+h3 {
   font-family: var(--font-display);
   font-weight: 400;
   line-height: 1.09;
@@ -115,9 +114,26 @@ a:hover,
   height: 82px;
 }
 .brand {
-  font-size: 37px;
-  letter-spacing: -0.055em;
-  gap: 8px;
+  font: 400 1.875rem/1.2 var(--font-wordmark), sans-serif;
+  letter-spacing: -0.025em;
+}
+@media (min-width: 761px) {
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .bar > .brand {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .bar > .nav {
+    grid-column: 1;
+    grid-row: 1;
+    gap: clamp(14px, 2.2vw, 42px);
+  }
+  .bar > .actions {
+    justify-self: end;
+  }
 }
 .brand:hover {
   text-decoration: none;
@@ -484,17 +500,11 @@ footer a:not(.brand),
   .bar {
     height: 66px;
   }
-  .brand {
-    font-size: 29px;
-    gap: 4px;
-  }
   .bar > .brand {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-  }
-  .brand svg {
-    width: 21px;
+    font-size: clamp(20px, calc(20vw - 44px), 30px);
   }
   .nav {
     display: none;

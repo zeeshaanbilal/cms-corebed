@@ -7,7 +7,6 @@ import {
   UserRound,
   ShoppingBag,
   Heart,
-  MoonStar,
 } from "lucide-react";
 import { useCartStore } from "@/lib/store";
 import { useState } from "react";
@@ -42,8 +41,7 @@ export function Header() {
           {open ? <X /> : <Menu />}
         </button>
         <Link className="brand" href="/" onClick={() => set("")}>
-          <MoonStar strokeWidth={1.45} size={28} />
-          CoreBed
+          COREBED.
         </Link>
         <nav
           aria-label="Main"
