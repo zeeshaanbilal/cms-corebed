@@ -1,5 +1,4 @@
 import "./home.css";
-import { HomeReveal } from "@/components/HomeReveal";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -8,20 +7,59 @@ import {
   PackageOpen,
   MessageCircle,
   Layers,
+  Plus,
 } from "lucide-react";
 import { Rooms } from "@/components/Rooms";
 import { ProductCard } from "@/components/ProductCard";
 import { catalog } from "@/lib/wordpress";
+
 export const metadata = { alternates: { canonical: "/" } };
 export const dynamic = "force-dynamic";
+
+const chapters = [
+  {
+    id: "pillow",
+    title: "Choose a pillow",
+    image: "1522771739844-6a9f6d5f14af",
+    copy: "See how your sleep position and mattress affect the pillow height that feels right.",
+  },
+  {
+    id: "fabric",
+    title: "Compare sheet fabrics",
+    image: "1582582621959-48d27397dc69",
+    copy: "Decide between crisp percale, smooth sateen and the relaxed texture of linen.",
+  },
+  {
+    id: "layers",
+    title: "Layer your bed",
+    image: "1505693416388-ac5ce068fe85",
+    copy: "Start with a fitted sheet and build up warmth with covers you can easily fold back.",
+  },
+];
+
+const questions = [
+  [
+    "How do I measure my bed for a fitted sheet?",
+    "Measure the width and length of the mattress, then measure from its base to the top of any topper you use. Compare all three measurements with the sheet dimensions and pocket depth.",
+  ],
+  [
+    "How can I tell if my pillow is too high?",
+    "Try lying in your usual sleep position. If your chin tips toward your chest or your head tilts away from the mattress, try a thinner pillow. Compare pillows under the weight of your head, since different fills compress differently.",
+  ],
+  [
+    "Which sheets have a crisp hotel feel?",
+    "Look for percale. Its plain weave gives it a matte finish and a crisp feel. If you prefer sheets that drape closer to your body, try sateen.",
+  ],
+];
+
 export default async function Home() {
   const products = await catalog();
   const ready = !!products?.length;
   return (
-    <HomeReveal>
+    <div className="cb-home">
       <section className="hero">
         <div className="intro">
-          <div className="eyebrow">The CoreBed collection</div>
+          <div className="eyebrow">Bedding &amp; pillows</div>
           <h1>
             Soft layers.
             <br />
@@ -31,10 +69,15 @@ export default async function Home() {
             Build a bed you love to come home to, from the feel of your sheets
             to the height of your pillow.
           </p>
-          <Link className="cta" href={ready ? "/shop" : "/craftsmanship"}>
-            {ready ? "Shop the collection" : "Explore the sleep guide"}{" "}
-            <ArrowRight size={19} />
-          </Link>
+          <div className="home-links">
+            <Link className="cta" href={ready ? "/shop" : "/craftsmanship"}>
+              {ready ? "Shop the collection" : "Explore the sleep guide"}{" "}
+              <ArrowRight size={18} />
+            </Link>
+            <a className="line" href="#sleep-guide">
+              {ready ? "Sleep guide" : "Browse topics"}
+            </a>
+          </div>
           {!ready && (
             <span className="caption">
               {products
@@ -45,8 +88,8 @@ export default async function Home() {
         </div>
         <Rooms />
       </section>
-      <div className="strip">
-        <div className="wrap benefits" data-reveal>
+      <nav className="strip" aria-label="Shopping help">
+        <div className="wrap benefits">
           <Link href="/craftsmanship">
             <Layers />
             Choosing your bedding
@@ -60,12 +103,14 @@ export default async function Home() {
             Ask CoreBed
           </Link>
         </div>
-      </div>
+      </nav>
       {ready && (
-        <section className="wrap blockspace">
-          <div className="sectionhead" data-reveal>
+        <section className="wrap blockspace collection">
+          <div className="sectionhead">
             <h2>In the collection</h2>
-            <Link href="/shop">Shop all →</Link>
+            <Link href="/shop" className="line">
+              Shop all →
+            </Link>
           </div>
           <div className="tiles">
             {products?.slice(0, 4).map((p) => (
@@ -74,62 +119,56 @@ export default async function Home() {
           </div>
         </section>
       )}
-      <section className="wrap blockspace">
-        <div data-reveal>
-          <div className="eyebrow">The sleep guide</div>
-          <h2>
-            Find your kind of <em>comfort</em>
-          </h2>
-        </div>
+      <section className="wrap blockspace" id="sleep-guide">
+        <div className="eyebrow">The sleep guide</div>
+        <h2>
+          Find your kind of <em>comfort</em>
+        </h2>
         <div className="guides">
-          {[
-            ["pillow", "Choose a pillow", "1522771739844-6a9f6d5f14af"],
-            ["fabric", "Compare sheet fabrics", "1582582621959-48d27397dc69"],
-            ["layers", "Layer your bed", "1505693416388-ac5ce068fe85"],
-          ].map(([id, title, img], index) => (
-            <Link href={"/craftsmanship#" + id} key={id} data-reveal>
+          {chapters.map(({ id, title, image, copy }, index) => (
+            <Link href={"/craftsmanship#" + id} key={id}>
               <div>
                 <Image
-                  src={"/rooms/" + img + ".webp"}
+                  src={"/rooms/" + image + ".webp"}
                   fill
                   sizes="(max-width:760px) 92vw, 30vw"
                   alt=""
                 />
+                <span className="chapter" aria-hidden="true">
+                  0{index + 1}
+                </span>
               </div>
-              <span className="chapter" aria-hidden="true">
-                0{index + 1}
-              </span>
               <h3>
                 {title}
                 <ArrowUpRight />
               </h3>
+              <p>{copy}</p>
             </Link>
           ))}
         </div>
       </section>
-      <section className="help">
-        <div data-reveal>
-          <svg
-            className="dawn"
-            aria-hidden="true"
-            viewBox="0 0 96 48"
-            stroke="currentColor"
-            strokeWidth="1.3"
-            fill="none"
-            strokeLinecap="round"
-          >
-            <path d="M6 34h84M20 40h56M39 46h18M31 34a17 17 0 0 1 34 0M48 3v8m-16-4 4 7m-16 4 7 4M64 7l-4 7m16 4-7 4" />
-          </svg>
-          <h2>Need a little guidance?</h2>
-          <p>
-            Tell us what you like about your current bedding and what you’d
-            change.
-          </p>
-          <Link className="cta" href="/contact">
-            Get in touch <ArrowRight size={18} />
-          </Link>
+      <section className="home-help">
+        <div className="wrap blockspace">
+          <div>
+            <div className="eyebrow">Ask CoreBed</div>
+            <h2>Bedding questions</h2>
+            <Link href="/contact" className="line">
+              Get in touch <ArrowUpRight size={17} />
+            </Link>
+          </div>
+          <div>
+            {questions.map(([question, answer]) => (
+              <details key={question}>
+                <summary>
+                  {question}
+                  <Plus size={20} aria-hidden="true" />
+                </summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
-    </HomeReveal>
+    </div>
   );
 }
